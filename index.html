@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>AETHER AI v1.0</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: #0f1419;
+    color: #f3f4f6;
+    font-family: system-ui, -apple-system, Roboto, sans-serif;
+    overflow: hidden;
+  }
+  body {
+    display: flex;
+    flex-direction: column;
+  }
+
+  header {
+    background: #161d26;
+    border-bottom: 1px solid #2a3441;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    z-index: 20;
+  }
+  .bot-profile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #007aff, #00c6ff);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 16px;
+    color: #fff;
+    flex-shrink: 0;
+  }
+  .bot-name-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .bot-name {
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .ver-pill {
+    font-size: 11px;
+    background: rgba(56, 189, 248, 0.18);
+    color: #38bdf8;
+    padding: 2px 7px;
+    border-radius: 10px;
+    font-weight: 700;
+  }
+  .admin-btn {
+    background: #1e293b;
+    color: #f3f4f6;
+    border: 1px solid #334155;
+    padding: 9px 13px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .chat-feed {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .msg-wrap {
+    display: flex;
+    flex-direction: column;
+    max-width: 85%;
+  }
+  .msg-wrap.user {
+    align-self: flex-end;
+    align-items: flex-end;
+  }
+  .msg-wrap.bot {
+    align-self: flex-start;
+    align-items: flex-start;
+  }
+  .bubble {
+    padding: 10px 14px;
+    border-radius: 18px;
+    font-size: 15.5px;
+    line-height: 1.42;
+    word-wrap: break-word;
+    white-space: pre-wrap;
+  }
+  .msg-wrap.user .bubble {
+    background: #007aff;
+    color: #ffffff;
+    border-bottom-right-radius: 4px;
+  }
+  .msg-wrap.bot .bubble {
+    background: #1e2732;
+    color: #f3f4f6;
+    border: 1px solid #2a3441;
+    border-bottom-left-radius: 4px;
+  }
+  .msg-time {
+    font-size: 11px;
+    color: #8b98a5;
+    margin-top: 3px;
+    padding: 0 4px;
+  }
+
+  .thinking-bubble {
+    background: #16202c;
+    border: 1px solid #2b3b4e;
+    border-radius: 14px;
+    padding: 9px 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13.5px;
+    color: #93c5fd;
+    font-style: italic;
+  }
+  .spinner {
+    width: 14px;
+    height: 14px;
+    border: 2px solid rgba(147, 197, 253, 0.3);
+    border-top-color: #38bdf8;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    flex-shrink: 0;
+  }
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  .bottom-bar {
+    background: #161d26;
+    border-top: 1px solid #2a3441;
+    padding: 10px 12px 54px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    z-index: 20;
+  }
+  .input-field {
+    flex: 1;
+    min-width: 0;
+    background: #1c242f;
+    border: 1px solid #2a3441;
+    border-radius: 22px;
+    color: #f3f4f6;
+    font-size: 16px;
+    padding: 11px 16px;
+    outline: none;
+  }
+  .input-field:focus {
+    border-color: #007aff;
+  }
+  .send-circle {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: #007aff;
+    color: #fff;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    font-size: 19px;
+  }
+
+  .modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.85);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    z-index: 999;
+  }
+  .modal-card {
+    background: #161d26;
+    border: 1px solid #334155;
+    border-radius: 18px;
+    width: 100%;
+    max-width: 540px;
+    max-height: 88vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .modal-head {
+    padding: 14px 16px;
+    border-bottom: 1px solid #2a3441;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .modal-head h2 {
+    font-size: 16px;
+    color: #38bdf8;
+  }
+  .close-x {
+    background: none;
+    border: none;
+    color: #94a3b8;
+    font-size: 28px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 6px;
+  }
+  .modal-content {
+    padding: 14px 16px 24px 16px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .stats-line {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: #94a3b8;
+  }
+  .stats-line span {
+    background: #1c242f;
+    padding: 4px 8px;
+    border-radius: 8px;
+    border: 1px solid #2a3441;
+  }
+  .stats-line strong { color: #f3f4f6; }
+
+  .quick-add-box {
+    background: #11171f;
+    border: 1px solid #2a3441;
+    border-radius: 12px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .quick-add-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #38bdf8;
+  }
+  .quick-input {
+    width: 100%;
+    background: #1c242f;
+    border: 1px solid #2a3441;
+    border-radius: 8px;
+    color: #f3f4f6;
+    padding: 8px 10px;
+    font-size: 14px;
+    outline: none;
+  }
+  .quick-input:focus {
+    border-color: #38bdf8;
+  }
+
+  .hint-lbl {
+    font-size: 12.5px;
+    color: #94a3b8;
+  }
+  .base-editor {
+    width: 100%;
+    height: 150px;
+    background: #1c242f;
+    border: 1px solid #2a3441;
+    border-radius: 12px;
+    color: #f3f4f6;
+    padding: 10px 12px;
+    font-size: 13.5px;
+    outline: none;
+  }
+  .btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .btn-save {
+    background: #10b981;
+    color: #05130e;
+    border: none;
+    padding: 11px 16px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .btn-sub {
+    background: #1c242f;
+    color: #f3f4f6;
+    border: 1px solid #2a3441;
+    padding: 11px 12px;
+    border-radius: 10px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .btn-sub input { display: none; }
+  .saved-note {
+    font-size: 13px;
+    color: #10b981;
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="bot-profile">
+    <div class="avatar">Æ</div>
+    <div class="bot-name-row">
+      <span class="bot-name">AETHER AI</span>
+      <span class="ver-pill">v1.0</span>
+    </div>
+  </div>
+  <button type="button" class="admin-btn" onclick="openAdminPanel()">Админ-панель</button>
+</header>
+
+<div class="chat-feed" id="chatFeed"></div>
+
+<div class="bottom-bar">
+  <input type="text" id="msgInput" class="input-field" placeholder="Введите запрос..." onkeydown="if(event.key==='Enter') handleUserSend()">
+  <button type="button" class="send-circle" onclick="handleUserSend()" aria-label="Отправить">&#10148;</button>
+</div>
+
+<div class="modal" id="adminModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2>Админ-панель — Обучение v1.0</h2>
+      <button type="button" class="close-x" onclick="closeAdminPanel()">&times;</button>
+    </div>
+    <div class="modal-content">
+      <div class="stats-line">
+        <span>Тем в базе: <strong id="stCount">0</strong></span>
+        <span>Своих знаний: <strong id="stCustom">0</strong></span>
+        <span>Нейронных связей: <strong id="stWeights">0</strong></span>
+      </div>
+
+      <div class="quick-add-box">
+        <div class="quick-add-title">Быстро добавить новый вопрос и ответ:</div>
+        <input type="text" id="newQInput" class="quick-input" placeholder="Вопрос или тема (например: Что такое гравитация)">
+        <input type="text" id="newAInput" class="quick-input" placeholder="Ответ нейросети (например: Гравитация — это сила притяжения...)">
+        <button type="button" class="btn-save" onclick="addRuleFromFields()">Добавить и сохранить навсегда</button>
+      </div>
+
+      <div class="hint-lbl">Полный список базы (все изменения сохраняются в память устройства автоматически):</div>
+      <textarea id="baseEditor" class="base-editor"></textarea>
+      <div class="btn-group">
+        <button type="button" class="btn-save" onclick="saveAndTrain()">Сохранить изменения в списке</button>
+        <label class="btn-sub">
+          Файл .txt
+          <input type="file" id="fileLoad" accept=".txt" onchange="loadTxtFile(event)">
+        </label>
+        <button type="button" class="btn-sub" onclick="resetKnowledge()">Сброс базы</button>
+      </div>
+      <div class="saved-note" id="saveStatus"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Вводные и вежливые слова, которые отсеиваются при анализе сути вопроса
+var STOP_WORDS = {
+  "что":1, "такое":1, "такой":1, "такая":1, "такие":1, "это":1, "кто":1,
+  "ты":1, "можешь":1, "может":1, "скажи":1, "сказать":1, "расскажи":1,
+  "объясни":1, "подскажи":1, "напиши":1, "знаешь":1, "означает":1,
+  "значит":1, "пожалуйста":1, "мне":1, "про":1, "как":1, "какой":1,
+  "какая":1, "какое":1, "какие":1, "где":1, "зачем":1, "почему":1,
+  "для":1, "чего":1, "есть":1, "бывает":1, "называется":1, "вообще":1,
+  "типа":1, "короче":1, "плиз":1, "помоги":1, "назови":1, "опиши":1,
+  "дай":1, "определение":1, "информацию":1, "инфу":1, "не":1, "ли":1,
+  "а":1, "и":1, "но":1, "же":1, "вот":1, "ну":1, "ещё":1, "еще":1,
+  "я":1, "бы":1, "хотел":1, "хотела":1, "хочу":1, "хочется":1,
+  "поинтересоваться":1, "интересует":1, "интересно":1, "узнать":1,
+  "спросить":1, "уточнить":1, "можно":1, "подсказать":1, "объяснить":1,
+  "рассказать":1, "написать":1, "описать":1, "понять":1, "разобраться":1,
+  "всё":1, "все":1, "о":1, "об":1, "обо":1, "по":1, "теме":1, "поводу":1
+};
+
+var GREETING_TOKENS = {
+  "привет":1, "здравств":1, "здравству":1, "добр":1, "утр":1, "ден":1, "вечер":1, "хай":1, "салют":1, "ку":1, "здаров":1
+};
+
+var DEFAULT_KNOWLEDGE = [
+  // Базовое общение и диалог
+  "привет здравствуй здравствуйте добрый день вечер утро => Здравствуйте! Буду рад вам помочь. Какой у вас вопрос?",
+  "дела жизнь настроение поживаешь => Всё работает стабильно, я готов к работе. Как ваши дела?",
+  "хорошо отлично супер прекрасно нормально => Рад это слышать! Чем я могу вам помочь?",
+  "плохо грустно устал скучно => Жаль это слышать. Если хотите отвлечься, задайте любой интересный вопрос или пообщаемся на любую тему.",
+  "себе версия название зовут создал => Я AETHER AI, Версия 1.0 — автономная языковая модель с пониманием естественной речи, памятью имени и собственной нейронной сетью.",
+  "умеешь можешь способности возможности => Я понимаю разные формулировки вопросов (даже с опечатками), запоминаю ваше имя, отвечаю на базовые темы, решаю математические примеры и обучаюсь новым фактам через Админ-панель.",
+  "молодец умный класс круто => Благодарю за высокую оценку! Обращайтесь с любыми вопросами.",
+  "пока до свидания спокойной ночи всего доброго => До свидания! Буду рад помочь вам снова.",
+  "спасибо благодарю выручил => Пожалуйста! Всегда рад помочь.",
+
+  // Математика (отдельная запись, чтобы не путалась с общей наукой!)
+  "математика математику алгебра геометрия считать вычисления примеры => Да, я хорошо знаю математику! Я могу мгновенно решать примеры на сложение, вычитание, умножение и деление прямо в чате (например, напишите: 25 * 4 или 148 + 352). Также математика — это точная наука о числах, величинах и геометрических фигурах.",
+
+  // Известные личности и политики
+  "путин владимир => Владимир Владимирович Путин — российский государственный и политический деятель, действующий Президент Российской Федерации (занимал пост президента в 2000–2008 годах и с 2012 года по настоящее время, а также возглавлял Правительство РФ).",
+  "трамп дональд => Дональд Джон Трамп — американский государственный и политический деятель, предприниматель, 45-й и 47-й Президент Соединённых Штатов Америки от Республиканской партии.",
+  "зеленский владимир => Владимир Александрович Зеленский — украинский государственный и политический деятель, действующий Президент Украины (с 2019 года); до прихода в политику был актёром, сценаристом и продюсером.",
+  "маск илон => Илон Маск — американский предприниматель, инженер и миллиардер, основатель и руководитель компаний SpaceX и Tesla.",
+  "эйнштейн альберт => Альберт Эйнштейн — выдающийся физик-теоретик, один из основателей современной теоретической физики, автор теории относительности и лауреат Нобелевской премии.",
+  "пушкин александр => Александр Сергеевич Пушкин — великий русский поэт, драматург и прозаик, создатель современного русского литературного языка.",
+  "менделеев дмитрий => Дмитрий Иванович Менделеев — русский учёный-энциклопедист, химик, открывший периодический закон химических элементов.",
+  "гагарин юрий => Юрий Алексеевич Гагарин — советский лётчик-космонавт, первый человек в мировой истории, совершивший полёт в космическое пространство (12 апреля 1961 года).",
+
+  // Фрукты и ягоды
+  "яблоко яблоки => Яблоко — это сочный плод яблони, один из самых распространённых фруктов в мире. Бывает красным, зелёным или жёлтым, содержит витамины, железо и клетчатку.",
+  "апельсин апельсины => Апельсин — это сладкий цитрусовый фрукт с ярко-оранжевой кожурой, богатый витамином C.",
+  "мандарин мандарины => Мандарин — это небольшой сладкий цитрусовый фрукт с тонкой легко отделяемой кожурой.",
+  "груша груши => Груша — это сладкий сочный фрукт характерной вытянутой формы с нежной мякотью.",
+  "банан бананы => Банан — это сладкий тропический фрукт с жёлтой кожурой, богатый калием и углеводами.",
+  "лимон лимоны => Лимон — это кислый жёлтый цитрусовый фрукт, широко используемый в кулинарии и напитках.",
+  "арбуз арбузы => Арбуз — это крупная сладкая бахчевая культура (тыквина) с полосатой зелёной коркой и сочной красной мякотью.",
+  "дыня дыни => Дыня — это сладкий ароматный плод семейства тыквенных с жёлтой или оранжевой кожурой.",
+  "клубника => Клубника — это сладкая ароматная красная ягода, богатая антиоксидантами и витаминами.",
+  "малина => Малина — это сладкая ягода розового или красного цвета, известная своими полезными свойствами при простуде.",
+  "виноград => Виноград — это сладкие ягоды, растущие гроздьями на виноградной лозе.",
+  "персик => Персик — это мягкий сочный фрукт с бархатистой кожицей и крупной косточкой внутри.",
+  "вишня черешня => Вишня и черешня — это небольшие косточковые ягоды тёмно-красного или бордового цвета.",
+  "фрукты фрукт => Фрукты — это сочные съедобные плоды деревьев и кустарников, такие как яблоко, груша, банан, апельсин, мандарин, персик и лимон.",
+  "ягоды ягода => Ягоды — это небольшие сочные плоды с семенами внутри, например клубника, малина, вишня, черника и виноград.",
+
+  // Овощи, продукты и напитки
+  "овощи овощ => Овощи — это съедобные части травянистых растений: картофель, помидор, огурец, морковь, капуста, лук и перец.",
+  "картошка картофель => Картофель — это широко распространённый клубнеплод, богатый крахмалом и являющийся основой множества блюд.",
+  "помидор томат => Помидор (томат) — это сочный красный плод, широко используемый в свежем виде, салатах и соусах.",
+  "огурец огурцы => Огурец — это зелёный хрустящий овощ, который примерно на 95% состоит из воды.",
+  "морковь морковка => Морковь — это сладкий оранжевый корнеплод, богатый бета-каротином (провитамином A).",
+  "капуста => Капуста — это листовой овощ, кочан которого состоит из плотно прилегающих друг к другу листьев.",
+  "лук чеснок => Лук и чеснок — это острые овощные культуры, богатые фитонцидами и витаминами.",
+  "хлеб батон булка => Хлеб — это базовый пищевой продукт, выпекаемый из теста на основе муки, воды и дрожжей или закваски.",
+  "молоко => Молоко — это питательная белая жидкость, вырабатываемая млекопитающими, источник белка и кальция.",
+  "сыр => Сыр — это молочный продукт, получаемый путём свёртывания молока и созревания сырной массы.",
+  "мясо => Мясо — это пищевой продукт животного происхождения, главный источник полноценного белка и железа.",
+  "яйцо яйца => Яйцо — это питательный продукт, содержащий легкоусвояемый белок, жиры и витамины.",
+  "чай => Чай — это популярный напиток, получаемый завариванием обработанных листьев чайного куста.",
+  "кофе => Кофе — это тонизирующий напиток из обжаренных и перемолотых зёрен кофейного дерева.",
+  "шоколад => Шоколад — это кондитерское изделие на основе какао-бобов и масла какао.",
+  "сахар соль => Сахар — это сладкий пищевой продукт (сахароза), а соль — природный минерал (хлорид натрия), используемый как приправа.",
+
+  // Дом, мебель и бытовые предметы
+  "шкаф шкафы => Шкаф — это предмет корпусной мебели с дверцами, полками или штангами, предназначенный для хранения одежды, книг, посуды и других вещей.",
+  "стол столы => Стол — это предмет мебели с горизонтальной поверхностью (столешницей) на опорах, используемый для работы, приёма пищи или размещения предметов.",
+  "стул стулья => Стул — это предмет мебели для сидения одного человека, имеющий сиденье и спинку (без подлокотников).",
+  "кресло кресла => Кресло — это комфортабельный предмет мебели для сидения одного человека со спинкой и подлокотниками.",
+  "диван диваны => Диван — это мягкий предмет мебели со спинкой, предназначенный для сидения нескольких человек и отдыха.",
+  "кровать кровати => Кровать — это предмет мебели с матрасом, предназначенный для сна человека.",
+  "полка стеллаж => Полка и стеллаж — это конструкции для открытого хранения книг, сувениров и бытовых вещей.",
+  "зеркало => Зеркало — это гладкая поверхность, способная отражать свет и формировать изображение предметов.",
+  "лампа светильник люстра => Лампа и люстра — это осветительные приборы, преобразующие электрическую энергию в свет.",
+  "окно окна => Окно — это остеклённый проём в стене здания, служащий для естественного освещения и проветривания помещения.",
+  "дверь двери => Дверь — это подвижная конструкция, закрывающая проём в стене для входа и выхода из помещения.",
+  "дом квартира здание => Дом и квартира — это жилые помещения, предназначенные для постоянного проживания и защиты людей от непогоды.",
+  "книга книги учебник => Книга — это печатное или электронное издание, содержащее текстовую и графическую информацию.",
+  "тетрадь бумага => Бумага — это материал из растительных волокон для письма и печати, а тетрадь — сшитые листы бумаги для записей.",
+  "ручка карандаш => Ручка и карандаш — это канцелярские инструменты для письма и черчения на бумаге.",
+  "посуда тарелка чашка ложка вилка нож => Посуда — это предметы быта, используемые для приготовления, подачи и приёма пищи (тарелки, чашки, ложки, вилки, кастрюли).",
+  "одежда куртка пальто штаны брюки футболка рубашка => Одежда — это изделия из ткани, кожи или трикотажа, защищающие тело человека от внешней среды.",
+  "обувь кроссовки ботинки туфли => Обувь — это изделия для защиты ног при ходьбе по различным поверхностям.",
+
+  // Животные, птицы, насекомые и растения
+  "животное животные звери => Животные — это царство живых организмов, способных самостоятельно передвигаться и питаться готовыми органическими веществами (млекопитающие, птицы, рыбы, рептилии, насекомые).",
+  "кошка кот коты кошки => Кошка — это домашнее хищное млекопитающее семейства кошачьих, популярный питомец, отличающийся гибкостью, острым слухом и ночным зрением.",
+  "собака собаки пёс => Собака — это домашнее животное семейства псовых, первое животное, прирученное человеком, известное преданностью и развитым обонянием.",
+  "лошадь конь => Лошадь — это крупное травоядное непарнокопытное животное, веками использовавшееся человеком для верховой езды и перевозки грузов.",
+  "корова бык => Корова — это крупное домашнее парнокопытное животное, разводимое для получения молока и мяса.",
+  "медведь => Медведь — это крупное хищное млекопитающее с мощным телом и густым мехом, впадающее зимой в спячку.",
+  "волк лиса => Волк и лиса — это дикие хищные млекопитающие семейства псовых, обитающие в лесах и степях.",
+  "тигр лев => Тигр и лев — это крупнейшие дикие хищники семейства кошачьих.",
+  "слон => Слон — это самое крупное наземное млекопитающее на Земле, обладающее длинным хоботом и бивнями.",
+  "птица птицы => Птицы — это класс теплокровных позвоночных животных, тело которых покрыто перьями, а передние конечности превращены в крылья.",
+  "рыба рыбы => Рыбы — это водные позвоночные животные, дышащие жабрами и передвигающиеся с помощью плавников.",
+  "насекомые пчела муравей бабочка => Насекомые — это самый многочисленный класс животных на Земле, имеющих шесть ног и тело из трёх отделов.",
+  "дерево деревья лес => Дерево — это многолетнее растение с твёрдым деревянистым стволом, корнями и кроной из ветвей и листьев.",
+  "цветок цветы => Цветок — это орган размножения покрытосеменных растений, часто имеющий яркие лепестки и аромат.",
+
+  // Техника, наука, география и общество
+  "телефон смартфон айфон андроид => Смартфон — это портативное электронное устройство, объединяющее функции мобильного телефона и карманного компьютера с сенсорным экраном.",
+  "компьютер ноутбук пк => Компьютер — это вычислительная машина, предназначенная для обработки, хранения и передачи цифровой информации.",
+  "телевизор => Телевизор — это электронный приёмник для отображения видеосигнала и звука.",
+  "холодильник => Холодильник — это бытовой прибор, поддерживающий низкую температуру в камере для сохранения свежести продуктов.",
+  "стиральная машина пылесос => Бытовая техника (пылесос, стиральная машина) — это устройства, автоматизирующие домашний труд.",
+  "машина автомобиль авто транспорт => Автомобиль — это безрельсовое механическое транспортное средство с двигателем, предназначенное для перевозки людей и грузов.",
+  "самолёт вертолёт => Самолёт и вертолёт — это летательные аппараты тяжелее воздуха, используемые для быстрых перелётов.",
+  "поезд метро => Поезд — это состав из сцепленных вагонов, движущийся по рельсовым путям с помощью локомотива.",
+  "велосипед самокат => Велосипед и самокат — это лёгкий двухколёсный транспорт для передвижения по дорогам и тротуарам.",
+  "интернет сеть сайт => Интернет — это глобальная система объединённых компьютерных сетей для хранения и передачи информации по всему миру.",
+  "программирование код алгоритм => Программирование — это процесс создания компьютерных программ с помощью языков программирования и алгоритмов.",
+  "нейросеть искусственный интеллект ии => Нейросеть (искусственный интеллект) — это математическая модель, построенная по принципу работы биологических нейронов мозга и способная обучаться на данных.",
+  "россия рф москва => Россия (Российская Федерация) — крупнейшее по площади государство в мире, расположенное в Восточной Европе и Северной Азии. Столица — город Москва.",
+  "земля планета => Земля — третья по удалённости от Солнца планета Солнечной системы и единственное известное небесное тело, населённое живыми организмами.",
+  "солнце звезда => Солнце — это звезда в центре Солнечной системы, представляющая собой раскалённый плазменный шар, источник света и тепла для Земли.",
+  "луна => Луна — это единственный естественный спутник Земли и ближайшее к нам небесное тело.",
+  "космос вселенная => Космос (Вселенная) — это всё существующее пространство, время, материя, звёзды, планеты и галактики.",
+  "вода => Вода (H2O) — это прозрачное химическое вещество без цвета и запаха, необходимое для существования всех живых организмов.",
+  "воздух кислород => Воздух — это смесь газов атмосферы Земли (около 78% азота и 21% кислорода), необходимая для дыхания.",
+  "огонь => Огонь — это интенсивный процесс окисления (горения), сопровождающийся излучением света и выделением тепла.",
+  "время часы => Время — это форма протекания физических и психических процессов, измеряемая в секундах, минутах, часах и годах.",
+  "зима весна лето осень времена года => В году четыре времени года: зима, весна, лето и осень, смена которых вызвана наклоном земной оси при вращении вокруг Солнца.",
+  "школа университет образование => Школа и университет — это образовательные учреждения, где люди изучают науки и получают знания.",
+  "наука физика химия история биология => Наука — это сфера человеческой деятельности, направленная на получение и систематизацию объективных знаний о мире (физика, химия, биология, история и др.).",
+  "спорт футбол хоккей шахматы => Спорт — это организованная физическая или интеллектуальная деятельность по определённым правилам, направленная на развитие способностей и соревнования.",
+  "музыка кино искусство => Искусство — это творческое отражение действительности в художественных образах (музыка, живопись, литература, кино).",
+  "деньги экономика => Деньги — это универсальный эквивалент стоимости товаров и услуг, используемый для расчётов в экономике."
+].join("\n");
+
+function stem(word) {
+  if (word.length <= 3) return word;
+  return word.replace(/(иями|ями|ами|ого|ему|ыми|ими|овать|евать|ить|ать|ять|ешь|ете|ут|ют|ат|ят|ый|ий|ой|ая|яя|ое|ее|ые|ие|ов|ев|ей|ам|ям|ах|ях|ом|ем|ую|юю|у|ю|а|я|о|е|и|ы)$/, "");
+}
+
+function editDistance(a, b) {
+  if (a === b) return 0;
+  if (Math.abs(a.length - b.length) > 2) return 99;
+  var dp = [];
+  for (var i = 0; i <= a.length; i++) dp[i] = [i];
+  for (var j = 0; j <= b.length; j++) dp[0][j] = j;
+  for (var i2 = 1; i2 <= a.length; i2++) {
+    for (var j2 = 1; j2 <= b.length; j2++) {
+      var cost = (a[i2 - 1] === b[j2 - 1]) ? 0 : 1;
+      dp[i2][j2] = Math.min(
+        dp[i2 - 1][j2] + 1,
+        dp[i2][j2 - 1] + 1,
+        dp[i2 - 1][j2 - 1] + cost
+      );
+    }
+  }
+  return dp[a.length][b.length];
+}
+
+function isTokenMatch(qTok, eTok) {
+  if (qTok === eTok) return true;
+  if (qTok.length >= 4 && eTok.length >= 4) {
+    if (editDistance(qTok, eTok) <= 1) return true;
+  }
+  return false;
+}
+
+function tokenize(text) {
+  var clean = text.toLowerCase().replace(/[^a-zа-яё0-9\s]/g, " ");
+  var parts = clean.split(/\s+/);
+  var out = [];
+  for (var i = 0; i < parts.length; i++) {
+    var w = parts[i];
+    if (w.length > 1 && !STOP_WORDS[w]) {
+      var st = stem(w);
+      if (st.length > 1) out.push(st);
+    }
+  }
+  return out;
+}
+
+function sigmoid(x) {
+  if (x < -20) x = -20;
+  if (x > 20) x = 20;
+  return 1 / (1 + Math.exp(-x));
+}
+
+// Надёжное постоянное хранилище (localStorage + резерв в window.name)
+var STORE_KEY = "aether_ai_v1_permanent_base";
+var USER_NAME_KEY = "aether_ai_v1_user_name";
+
+function readStore(key) {
+  try {
+    var val = window.localStorage.getItem(key);
+    if (val) return val;
+  } catch (e) {}
+  try {
+    if (window.name && window.name.indexOf("AETHER_DB:") === 0 && key === STORE_KEY) {
+      return window.name.slice(10);
+    }
+  } catch (e2) {}
+  return null;
+}
+
+function writeStore(key, val) {
+  try {
+    window.localStorage.setItem(key, val);
+  } catch (e) {}
+  if (key === STORE_KEY) {
+    try {
+      window.name = "AETHER_DB:" + val;
+    } catch (e2) {}
+  }
+}
+
+var savedUserName = readStore(USER_NAME_KEY) || "";
+
+var net = {
+  entries: [],
+  vocab: [],
+  wordToIdx: {},
+  idf: [],
+  W1: [],
+  b1: [],
+  W2: [],
+  b2: [],
+  hiddenSize: 48,
+
+  parse: function(raw) {
+    var lines = raw.split(/\n+/);
+    var list = [];
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i].trim();
+      if (!line) continue;
+      var sep = line.indexOf("=>");
+      if (sep !== -1) {
+        var k = line.slice(0, sep).trim();
+        var a = line.slice(sep + 2).trim();
+        if (k && a) {
+          list.push({
+            keys: k,
+            answer: a,
+            keyTokens: tokenize(k)
+          });
+        }
+      } else {
+        list.push({
+          keys: line,
+          answer: line,
+          keyTokens: tokenize(line)
+        });
+      }
+    }
+    return list.slice(0, 400);
+  },
+
+  vectorizeTokens: function(tokens) {
+    var vec = new Array(this.vocab.length);
+    for (var i = 0; i < vec.length; i++) vec[i] = 0;
+    for (var j = 0; j < tokens.length; j++) {
+      var idx = this.wordToIdx[tokens[j]];
+      if (idx === undefined && tokens[j].length >= 4) {
+        for (var v = 0; v < this.vocab.length; v++) {
+          if (editDistance(tokens[j], this.vocab[v]) <= 1) {
+            idx = v;
+            break;
+          }
+        }
+      }
+      if (idx !== undefined) vec[idx] += this.idf[idx];
+    }
+    var norm = 0;
+    for (var k = 0; k < vec.length; k++) norm += vec[k] * vec[k];
+    norm = Math.sqrt(norm);
+    if (norm > 0) {
+      for (var m = 0; m < vec.length; m++) vec[m] /= norm;
+    }
+    return vec;
+  },
+
+  vectorize: function(text) {
+    return this.vectorizeTokens(tokenize(text));
+  },
+
+  forward: function(x) {
+    var H = this.hiddenSize;
+    var O = this.entries.length;
+    var hidden = new Array(H);
+    for (var h = 0; h < H; h++) {
+      var sum = this.b1[h];
+      var row = this.W1[h];
+      for (var i = 0; i < x.length; i++) {
+        if (x[i] !== 0) sum += row[i] * x[i];
+      }
+      hidden[h] = sigmoid(sum);
+    }
+    var out = new Array(O);
+    for (var o = 0; o < O; o++) {
+      var sum2 = this.b2[o];
+      var row2 = this.W2[o];
+      for (var h2 = 0; h2 < H; h2++) sum2 += row2[h2] * hidden[h2];
+      out[o] = sigmoid(sum2);
+    }
+    return { hidden: hidden, out: out };
+  },
+
+  train: function(rawText) {
+    var list = this.parse(rawText);
+    if (list.length === 0) return;
+    this.entries = list;
+    this.vocab = [];
+    this.wordToIdx = {};
+    var docFreq = {};
+
+    for (var i = 0; i < list.length; i++) {
+      var tokens = list[i].keyTokens;
+      var seen = {};
+      for (var j = 0; j < tokens.length; j++) {
+        if (!seen[tokens[j]]) {
+          seen[tokens[j]] = true;
+          docFreq[tokens[j]] = (docFreq[tokens[j]] || 0) + 1;
+        }
+      }
+    }
+
+    var allWords = Object.keys(docFreq).sort(function(a, b) {
+      return docFreq[b] - docFreq[a];
+    }).slice(0, 800);
+
+    for (var w = 0; w < allWords.length; w++) {
+      this.wordToIdx[allWords[w]] = w;
+      this.vocab.push(allWords[w]);
+    }
+
+    var N = list.length;
+    this.idf = new Array(this.vocab.length);
+    for (var k = 0; k < this.vocab.length; k++) {
+      this.idf[k] = Math.log((N + 1) / ((docFreq[this.vocab[k]] || 0) + 1)) + 1;
+    }
+
+    var inSize = this.vocab.length;
+    var outSize = list.length;
+    var hidSize = this.hiddenSize;
+
+    this.W1 = [];
+    this.b1 = [];
+    for (var h = 0; h < hidSize; h++) {
+      var r1 = new Array(inSize);
+      for (var ii = 0; ii < inSize; ii++) r1[ii] = (Math.random() * 2 - 1) * 0.25;
+      this.W1.push(r1);
+      this.b1.push(0);
+    }
+
+    this.W2 = [];
+    this.b2 = [];
+    for (var o = 0; o < outSize; o++) {
+      var r2 = new Array(hidSize);
+      for (var hh = 0; hh < hidSize; hh++) r2[hh] = (Math.random() * 2 - 1) * 0.25;
+      this.W2.push(r2);
+      this.b2.push(0);
+    }
+
+    var dataset = [];
+    for (var idx = 0; idx < list.length; idx++) {
+      dataset.push({ x: this.vectorize(list[idx].keys), target: idx });
+      var kws = list[idx].keys.split(/\s+/);
+      for (var kw = 0; kw < kws.length; kw++) {
+        if (kws[kw].length > 1) {
+          dataset.push({ x: this.vectorize(kws[kw]), target: idx });
+        }
+      }
+    }
+
+    var lr = 0.45;
+    var epochs = 55;
+    for (var ep = 0; ep < epochs; ep++) {
+      for (var s = 0; s < dataset.length; s++) {
+        var sample = dataset[s];
+        var res = this.forward(sample.x);
+        var hidden = res.hidden;
+        var out = res.out;
+
+        var outErr = new Array(outSize);
+        for (var oo = 0; oo < outSize; oo++) {
+          var target = (oo === sample.target) ? 1.0 : 0.0;
+          outErr[oo] = (target - out[oo]) * out[oo] * (1 - out[oo]);
+        }
+
+        var hidErr = new Array(hidSize);
+        for (var hh2 = 0; hh2 < hidSize; hh2++) {
+          var errSum = 0;
+          for (var oo2 = 0; oo2 < outSize; oo2++) errSum += outErr[oo2] * this.W2[oo2][hh2];
+          hidErr[hh2] = errSum * hidden[hh2] * (1 - hidden[hh2]);
+        }
+
+        for (var oo3 = 0; oo3 < outSize; oo3++) {
+          var d2 = lr * outErr[oo3];
+          for (var hh3 = 0; hh3 < hidSize; hh3++) this.W2[oo3][hh3] += d2 * hidden[hh3];
+          this.b2[oo3] += d2;
+        }
+
+        for (var hh4 = 0; hh4 < hidSize; hh4++) {
+          var d1 = lr * hidErr[hh4];
+          for (var ii2 = 0; ii2 < inSize; ii2++) {
+            if (sample.x[ii2] !== 0) this.W1[hh4][ii2] += d1 * sample.x[ii2];
+          }
+          this.b1[hh4] += d1;
+        }
+      }
+    }
+  },
+
+  tryMath: function(q) {
+    var m = q.match(/(-?\d+(?:[.,]\d+)?)\s*([+\-*/:])\s*(-?\d+(?:[.,]\d+)?)/);
+    if (!m) return null;
+    var a = parseFloat(m[1].replace(",", "."));
+    var op = m[2];
+    var b = parseFloat(m[3].replace(",", "."));
+    if (isNaN(a) || isNaN(b)) return null;
+    var res;
+    if (op === "+") res = a + b;
+    else if (op === "-") res = a - b;
+    else if (op === "*") res = a * b;
+    else if (op === "/" || op === ":") {
+      if (b === 0) return "На ноль делить нельзя.";
+      res = Number((a / b).toFixed(4));
+    }
+    return "Результат вычисления: " + a + " " + op + " " + b + " = " + res + ".";
+  },
+
+  handlePersonalDialogue: function(rawQuery) {
+    var lower = rawQuery.toLowerCase();
+
+    if (/как\s+меня\s+зовут|мо[её]\s+имя\??/.test(lower)) {
+      if (savedUserName) {
+        return "Вас зовут " + savedUserName + ". Чем я могу вам помочь?";
+      }
+      return "Вы пока не представились. Напишите, например: «Меня зовут Мирон», и я запомню ваше имя.";
+    }
+
+    var nameMatch = rawQuery.match(/(?:меня\s+зовут|мо[её]\s+имя|зови\s+меня)\s+([А-ЯЁA-Zа-яёa-z-]{2,20})/i);
+    if (nameMatch && nameMatch[1]) {
+      var rawName = nameMatch[1];
+      var formatted = rawName.charAt(0).toUpperCase() + rawName.slice(1).toLowerCase();
+      savedUserName = formatted;
+      writeStore(USER_NAME_KEY, formatted);
+
+      var remainder = rawQuery.replace(nameMatch[0], " ").trim();
+      return {
+        introResponse: "Приятно познакомиться, " + formatted + "! Буду рад вам помочь.",
+        remainder: remainder
+      };
+    }
+
+    return null;
+  },
+
+  findBestAnswer: function(tokens) {
+    var qVec = this.vectorizeTokens(tokens);
+    var nnOut = this.forward(qVec).out;
+
+    var bestIdx = -1;
+    var bestCombined = 0;
+
+    for (var i = 0; i < this.entries.length; i++) {
+      var entryTokens = this.entries[i].keyTokens;
+      var overlap = 0;
+      for (var qt = 0; qt < tokens.length; qt++) {
+        for (var et = 0; et < entryTokens.length; et++) {
+          if (isTokenMatch(tokens[qt], entryTokens[et])) {
+            overlap += 1;
+            break;
+          }
+        }
+      }
+      var lexicalScore = overlap / Math.max(1, tokens.length);
+      var neuralScore = nnOut[i];
+      var combined = (lexicalScore * 0.72) + (neuralScore * 0.28);
+
+      // Пользовательские записи в конце списка получают небольшой приоритет при равном совпадении
+      if (combined >= bestCombined && combined >= 0.22) {
+        bestCombined = combined;
+        bestIdx = i;
+      }
+    }
+
+    if (bestIdx === -1 || bestCombined < 0.22) return null;
+    return this.entries[bestIdx].answer;
+  },
+
+  reply: function(query) {
+    var personal = this.handlePersonalDialogue(query);
+    if (typeof personal === "string") {
+      return personal;
+    }
+
+    var workingQuery = query;
+    var introPrefix = "";
+    if (personal && typeof personal === "object") {
+      introPrefix = personal.introResponse;
+      workingQuery = personal.remainder;
+    }
+
+    var allTokens = tokenize(workingQuery);
+    var hasGreeting = false;
+    var contentTokens = [];
+
+    for (var i = 0; i < allTokens.length; i++) {
+      if (GREETING_TOKENS[allTokens[i]]) {
+        hasGreeting = true;
+      } else {
+        contentTokens.push(allTokens[i]);
+      }
+    }
+
+    if (introPrefix) {
+      if (contentTokens.length === 0) {
+        return introPrefix + " Какой у вас вопрос?";
+      }
+      var afterIntroAns = this.findBestAnswer(contentTokens);
+      if (afterIntroAns) {
+        return introPrefix + "\n\n" + afterIntroAns;
+      }
+      return introPrefix + " Какой у вас вопрос?";
+    }
+
+    var greetWord = savedUserName ? ("Здравствуйте, " + savedUserName + "!") : "Здравствуйте!";
+    var prefix = hasGreeting ? (greetWord + " Буду рад вам помочь.\n\n") : "";
+
+    var mathRes = this.tryMath(workingQuery);
+    if (mathRes) {
+      return prefix + mathRes;
+    }
+
+    if (contentTokens.length === 0) {
+      if (hasGreeting) {
+        return greetWord + " Буду рад вам помочь. Какой у вас вопрос?";
+      }
+      return "Пожалуйста, уточните ваш запрос — напишите ключевое слово или суть вопроса.";
+    }
+
+    var ans = this.findBestAnswer(contentTokens);
+    if (!ans) {
+      return prefix + "По этому запросу в моей базе знаний пока нет информации. Вы можете обучить меня через Админ-панель или написать: «запомни: вопрос => ответ».";
+    }
+
+    return prefix + ans;
+  }
+};
+
+var chatFeed = document.getElementById("chatFeed");
+var msgInput = document.getElementById("msgInput");
+var adminModal = document.getElementById("adminModal");
+var baseEditor = document.getElementById("baseEditor");
+var saveStatus = document.getElementById("saveStatus");
+var newQInput = document.getElementById("newQInput");
+var newAInput = document.getElementById("newAInput");
+
+function refreshStats() {
+  var c = net.entries.length;
+  var v = net.vocab.length;
+  var w = (v * net.hiddenSize) + net.hiddenSize + (net.hiddenSize * c) + c;
+  var defaultCount = DEFAULT_KNOWLEDGE.split(/\n+/).length;
+  var customCount = Math.max(0, c - defaultCount);
+
+  document.getElementById("stCount").textContent = c;
+  document.getElementById("stCustom").textContent = customCount;
+  document.getElementById("stWeights").textContent = w;
+}
+
+function getTimeNow() {
+  var d = new Date();
+  var h = String(d.getHours());
+  var m = String(d.getMinutes());
+  if (h.length < 2) h = "0" + h;
+  if (m.length < 2) m = "0" + m;
+  return h + ":" + m;
+}
+
+function addChatBubble(who, text) {
+  var wrap = document.createElement("div");
+  wrap.className = "msg-wrap " + who;
+
+  var bubble = document.createElement("div");
+  bubble.className = "bubble";
+  bubble.textContent = text;
+
+  var time = document.createElement("div");
+  time.className = "msg-time";
+  time.textContent = getTimeNow();
+
+  wrap.appendChild(bubble);
+  wrap.appendChild(time);
+  chatFeed.appendChild(wrap);
+  chatFeed.scrollTop = chatFeed.scrollHeight;
+}
+
+function showThinkingIndicator() {
+  var wrap = document.createElement("div");
+  wrap.className = "msg-wrap bot";
+  wrap.id = "thinkingNode";
+
+  var box = document.createElement("div");
+  box.className = "thinking-bubble";
+
+  var spin = document.createElement("div");
+  spin.className = "spinner";
+
+  var label = document.createElement("span");
+  label.id = "thinkingLabel";
+  label.textContent = "Думаю...";
+
+  box.appendChild(spin);
+  box.appendChild(label);
+  wrap.appendChild(box);
+  chatFeed.appendChild(wrap);
+  chatFeed.scrollTop = chatFeed.scrollHeight;
+
+  setTimeout(function() {
+    var lbl = document.getElementById("thinkingLabel");
+    if (lbl) lbl.textContent = "Обрабатываю запрос...";
+  }, 420);
+}
+
+function hideThinkingIndicator() {
+  var node = document.getElementById("thinkingNode");
+  if (node && node.parentNode) {
+    node.parentNode.removeChild(node);
+  }
+}
+
+var isBusy = false;
+
+function handleUserSend() {
+  if (isBusy) return;
+  var text = msgInput.value.trim();
+  if (!text) return;
+
+  addChatBubble("user", text);
+  msgInput.value = "";
+  isBusy = true;
+  showThinkingIndicator();
+
+  if (text.toLowerCase().indexOf("запомни:") === 0 && text.indexOf("=>") !== -1) {
+    var rule = text.slice(8).trim();
+    baseEditor.value = baseEditor.value.trim() + "\n" + rule;
+    writeStore(STORE_KEY, baseEditor.value);
+    net.train(baseEditor.value);
+    refreshStats();
+
+    setTimeout(function() {
+      hideThinkingIndicator();
+      addChatBubble("bot", "Новые знания сохранены в постоянную память и добавлены в модель.");
+      isBusy = false;
+    }, 800);
+    return;
+  }
+
+  setTimeout(function() {
+    var ans = net.reply(text);
+    hideThinkingIndicator();
+    addChatBubble("bot", ans);
+    isBusy = false;
+  }, 850);
+}
+
+function openAdminPanel() {
+  saveStatus.textContent = "";
+  refreshStats();
+  adminModal.style.display = "flex";
+}
+
+function closeAdminPanel() {
+  adminModal.style.display = "none";
+}
+
+function addRuleFromFields() {
+  var q = newQInput.value.trim();
+  var a = newAInput.value.trim();
+  if (!q || !a) {
+    saveStatus.textContent = "Заполните оба поля: и вопрос, и ответ.";
+    return;
+  }
+  var cleanQ = q.replace(/=>/g, " ").trim();
+  var cleanA = a.replace(/=>/g, "-").trim();
+  var updated = baseEditor.value.trim() + "\n" + cleanQ + " => " + cleanA;
+  baseEditor.value = updated;
+  writeStore(STORE_KEY, updated);
+saveToCloud(cleanQ, cleanA);
+  net.train(updated);
+  refreshStats();
+
+  newQInput.value = "";
+  newAInput.value = "";
+  saveStatus.textContent = "Готово! Вопрос и ответ навсегда сохранены в памяти.";
+}
+
+function saveAndTrain() {
+  var txt = baseEditor.value.trim();
+  if (!txt) return;
+  writeStore(STORE_KEY, txt);
+  net.train(txt);
+  refreshStats();
+  saveStatus.textContent = "Все изменения сохранены в память устройства.";
+}
+
+function resetKnowledge() {
+  baseEditor.value = DEFAULT_KNOWLEDGE;
+  writeStore(STORE_KEY, DEFAULT_KNOWLEDGE);
+  net.train(DEFAULT_KNOWLEDGE);
+  refreshStats();
+  saveStatus.textContent = "Восстановлена стандартная база v1.0.";
+}
+
+function loadTxtFile(e) {
+  var file = e.target.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(ev) {
+    baseEditor.value += "\n" + ev.target.result;
+    writeStore(STORE_KEY, baseEditor.value.trim());
+    net.train(baseEditor.value.trim());
+    refreshStats();
+    saveStatus.textContent = "Файл загружен, обучен и сохранён в память.";
+  };
+  reader.readAsText(file, "UTF-8");
+}
+
+// Загрузка сохранённой базы при каждом запуске (даже после закрытия всех вкладок)
+var storedData = readStore(STORE_KEY);
+var initialData = (storedData && storedData.trim().length > 0) ? storedData : DEFAULT_KNOWLEDGE;
+baseEditor.value = initialData;
+net.train(initialData);
+refreshStats();
+
+var helloText = savedUserName
+  ? ("Здравствуйте, " + savedUserName + "! Я AETHER AI v1.0. Задайте любой вопрос — я готов помочь.")
+  : "Здравствуйте! Я AETHER AI v1.0. Задайте любой вопрос — я готов помочь.";
+addChatBubble("bot", helloText);
+// === УМНАЯ ДВУСТОРОННЯЯ СИНХРОНИЗАЦИЯ ===
+var dbProject = "aibaza-c83d6-default-rtdb";
+var dbDomain = ".firebaseio.com";
+var FIREBASE_URL = "https://" + dbProject + dbDomain + "/knowledge.json";
+
+function syncFromCloud() {
+  fetch(FIREBASE_URL)
+    .then(function(response) { return response.json(); })
+    .then(function(data) {
+      var currentLines = baseEditor.value.trim().split("\n");
+      var cloudMap = {};
+      var addedFromCloud = false;
+
+      if (data) {
+        var keys = Object.keys(data);
+        for (var i = 0; i < keys.length; i++) {
+          var item = data[keys[i]];
+          if (item && item.word && item.answer) {
+            var ruleLine = item.word.trim() + " => " + item.answer.trim();
+            cloudMap[ruleLine] = true;
+            if (currentLines.indexOf(ruleLine) === -1) {
+              currentLines.push(ruleLine);
+              addedFromCloud = true;
+            }
+          }
+        }
+      }
+
+      for (var j = 0; j < currentLines.length; j++) {
+        var line = currentLines[j].trim();
+        if (line && line.indexOf("=>") !== -1 && !cloudMap[line]) {
+          var parts = line.split("=>");
+          saveToCloud(parts[0].trim(), parts.slice(1).join("=>").trim());
+        }
+      }
+
+      if (addedFromCloud) {
+        var updatedText = currentLines.join("\n");
+        baseEditor.value = updatedText;
+        writeStore(STORE_KEY, updatedText);
+        net.train(updatedText);
+        refreshStats();
+      }
+    })
+    .catch(function(err) {
+      alert("Ошибка связи с облаком: " + err);
+    });
+}
+
+function saveToCloud(word, answer) {
+  fetch(FIREBASE_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ word: word, answer: answer })
+  }).catch(function(err) {
+    alert("Не удалось сохранить в облако: " + err);
+  });
+}
+
+syncFromCloud();
+</script>
+</body>
+</html>
